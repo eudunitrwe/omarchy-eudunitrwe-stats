@@ -1,0 +1,29 @@
+{
+  "title": "System",
+  "cpu": "CPU",
+  "memory": "Memory",
+  "swap": "Swap",
+  "load": "Load average",
+  "uptime": "Uptime",
+  "percent": "%1%",
+  "usedOfTotal": "%1 of %2 GiB",
+  "noSwap": "None",
+  "days": {
+    "one": "%1 day",
+    "other": "%1 days"
+  },
+  "hoursMinutes": "%1 h %2 min",
+  "tooltipGpu": "GPU %1% at %2",
+  "cpuTemp": "CPU temperature",
+  "gpu": "GPU",
+  "gpuMemory": "GPU memory",
+  "gpuTemp": "GPU temperature",
+  "degrees": "%1°C",
+  "tooltipCpu": "CPU %1%",
+  "tooltipCpuTemp": "CPU %1% at %2",
+  "tooltipMem": "Memory %1%",
+  "disk": "Disk",
+  "download": "Download",
+  "upload": "Upload",
+  "tooltipNet": "Down %1 · Up %2"
+}

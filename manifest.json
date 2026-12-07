@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "bsmoke.omarchy-arch-stats",
+  "name": "omarchy-arch-stats",
+  "version": "1.0.0",
+  "author": "bsmoke",
+  "description": "CPU, memory, GPU, temperatures and network speed in the bar, with a details card",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "omarchy-arch-stats",
+    "description": "CPU, memory, GPU, temperatures and network speed in the bar, with a details card",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
