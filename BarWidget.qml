@@ -47,7 +47,46 @@ BarWidget {
   property real diskTotal: 0
 
   property bool popupOpen: false
-  function close() { popupOpen = false }
+  property bool settingsOpen: false
+  function close() { popupOpen = false; settingsOpen = false }
+
+  // What the bar shows. Each is a per-widget option in shell.json, set from
+  // the right-click card or with `omarchy bar set bsmoke.omarchy-arch-stats <key> false --json`.
+  readonly property var barOptions: [
+    { key: "showCpu", label: "optCpu" },
+    { key: "showCpuTemp", label: "optCpuTemp" },
+    { key: "showMemory", label: "optMemory" },
+    { key: "showGpu", label: "optGpu" },
+    { key: "showGpuTemp", label: "optGpuTemp" },
+    { key: "showNetwork", label: "optNetwork" }
+  ]
+  // Choices made in the card show at once, before shell.json comes back.
+  property var _pending: ({})
+  function _clearPending() { _pending = ({}) }
+  onSettingsChanged: Qt.callLater(_clearPending)
+
+  function shows(key) {
+    if (_pending[key] !== undefined) return _pending[key]
+    return setting(key, true) !== false
+  }
+
+  function setShown(key, value) {
+    var known = false
+    for (var i = 0; i < barOptions.length; i++) if (barOptions[i].key === key) known = true
+    if (!known) return
+    var next = ({})
+    for (var k in _pending) next[k] = _pending[k]
+    next[key] = value === true
+    _pending = next
+    root.bar.run("omarchy bar set bsmoke.omarchy-arch-stats " + key + " " + (value === true ? "true" : "false") + " --json")
+  }
+
+  readonly property bool showCpu: shows("showCpu")
+  readonly property bool showCpuTemp: shows("showCpuTemp")
+  readonly property bool showMemory: shows("showMemory")
+  readonly property bool showGpu: shows("showGpu")
+  readonly property bool showGpuTemp: shows("showGpuTemp")
+  readonly property bool showNetwork: shows("showNetwork")
 
   // CPU usage is the change in busy time between two samples.
   property real _prevIdle: -1
@@ -228,11 +267,28 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "\u{F061A} " + Commons.I18n.formatNumber(Math.round(root.cpu)) + "%"
-      + (root.cpuTemp >= 0 ? " " + root.degrees(root.cpuTemp) : "")
-      + "  \u{F035B} " + Commons.I18n.formatNumber(Math.round(root.mem)) + "%"
-      + (root.gpuAvailable ? "  \u{F08AE} " + Commons.I18n.formatNumber(Math.round(root.gpu)) + "% " + root.degrees(root.gpuTemp) : "")
-      + (root.netDown >= 0 ? "  \u{F01DA}" + root.barRate(root.netDown) + " \u{F0552}" + root.barRate(root.netUp) : "")
+    text: {
+      var pct = function(v) { return Commons.I18n.formatNumber(Math.round(v)) + "%" }
+      var parts = []
+      var seg
+      if (root.showCpu || (root.showCpuTemp && root.cpuTemp >= 0)) {
+        seg = []
+        if (root.showCpu) seg.push(pct(root.cpu))
+        if (root.showCpuTemp && root.cpuTemp >= 0) seg.push(root.degrees(root.cpuTemp))
+        parts.push("\u{F061A} " + seg.join(" "))
+      }
+      if (root.showMemory) parts.push("\u{F035B} " + pct(root.mem))
+      if (root.gpuAvailable && (root.showGpu || root.showGpuTemp)) {
+        seg = []
+        if (root.showGpu) seg.push(pct(root.gpu))
+        if (root.showGpuTemp) seg.push(root.degrees(root.gpuTemp))
+        parts.push("\u{F08AE} " + seg.join(" "))
+      }
+      if (root.showNetwork && root.netDown >= 0)
+        parts.push("\u{F01DA}" + root.barRate(root.netDown) + " \u{F0552}" + root.barRate(root.netUp))
+      // With everything hidden, keep an icon so the cards stay reachable.
+      return parts.length > 0 ? parts.join("  ") : "\u{F061A}"
+    }
     active: root.cpu >= 90 || root.mem >= 90 || root.cpuTemp >= 90
       || (root.gpuAvailable && (root.gpu >= 95 || root.gpuTemp >= 85))
     tooltipText: {
@@ -246,7 +302,13 @@ BarWidget {
       return parts.join(" · ")
     }
     onPressed: function(mouseButton) {
-      if (mouseButton === Qt.LeftButton) root.popupOpen = !root.popupOpen
+      if (mouseButton === Qt.LeftButton) {
+        root.settingsOpen = false
+        root.popupOpen = !root.popupOpen
+      } else if (mouseButton === Qt.RightButton) {
+        root.popupOpen = false
+        root.settingsOpen = !root.settingsOpen
+      }
       else if (mouseButton === Qt.MiddleButton) root.bar.run("omarchy-launch-or-focus-tui btop")
     }
   }
@@ -380,6 +442,43 @@ BarWidget {
       StatRow {
         label: strings.t("uptime")
         value: root.formatUptime(root.uptimeSeconds)
+      }
+    }
+  }
+
+  PopupCard {
+    id: settingsPopup
+    anchorItem: root
+    bar: root.bar
+    owner: root
+    open: root.settingsOpen
+    contentWidth: settingsPopup.fittedContentWidth(Style.space(300))
+    contentHeight: settingsPopup.fittedContentHeight(settingsColumn.implicitHeight)
+
+    Column {
+      id: settingsColumn
+      width: parent.width
+      spacing: Style.space(8)
+
+      Text {
+        textFormat: Text.PlainText
+        text: strings.t("settingsTitle")
+        color: Commons.Color.popups.text
+        font.family: Style.font.family
+        font.pixelSize: Style.font.subtitle
+        font.bold: true
+      }
+
+      Repeater {
+        model: root.barOptions
+        delegate: Toggle {
+          required property var modelData
+          width: settingsColumn.width
+          label: strings.t(modelData.label)
+          checked: root.shows(modelData.key)
+          foreground: Commons.Color.popups.text
+          onClicked: root.setShown(modelData.key, !checked)
+        }
       }
     }
   }

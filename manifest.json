@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "bsmoke.omarchy-arch-stats",
   "name": "omarchy-arch-stats",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "bsmoke",
   "description": "CPU, memory, GPU, temperatures and network speed in the bar, with a details card",
   "kinds": [
@@ -16,6 +16,52 @@
     "description": "CPU, memory, GPU, temperatures and network speed in the bar, with a details card",
     "category": "System",
     "allowMultiple": false,
-    "defaultSection": "right"
+    "defaultSection": "right",
+    "defaults": {
+      "showCpu": true,
+      "showCpuTemp": true,
+      "showMemory": true,
+      "showGpu": true,
+      "showGpuTemp": true,
+      "showNetwork": true
+    },
+    "schema": [
+      {
+        "key": "showCpu",
+        "type": "boolean",
+        "label": "Show CPU usage",
+        "defaultValue": true
+      },
+      {
+        "key": "showCpuTemp",
+        "type": "boolean",
+        "label": "Show CPU temperature",
+        "defaultValue": true
+      },
+      {
+        "key": "showMemory",
+        "type": "boolean",
+        "label": "Show memory usage",
+        "defaultValue": true
+      },
+      {
+        "key": "showGpu",
+        "type": "boolean",
+        "label": "Show GPU usage",
+        "defaultValue": true
+      },
+      {
+        "key": "showGpuTemp",
+        "type": "boolean",
+        "label": "Show GPU temperature",
+        "defaultValue": true
+      },
+      {
+        "key": "showNetwork",
+        "type": "boolean",
+        "label": "Show network speed",
+        "defaultValue": true
+      }
+    ]
   }
 }

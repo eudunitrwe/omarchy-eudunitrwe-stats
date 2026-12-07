@@ -25,5 +25,12 @@
   "disk": "Disk",
   "download": "Download",
   "upload": "Upload",
-  "tooltipNet": "Down %1 · Up %2"
+  "tooltipNet": "Down %1 · Up %2",
+  "settingsTitle": "Show in the bar",
+  "optCpu": "CPU usage",
+  "optCpuTemp": "CPU temperature",
+  "optMemory": "Memory usage",
+  "optGpu": "GPU usage",
+  "optGpuTemp": "GPU temperature",
+  "optNetwork": "Network speed"
 }
