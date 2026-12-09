@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "bsmoke.omarchy-arch-stats",
-  "name": "omarchy-arch-stats",
+  "id": "bsmoke.omarchy-eudunitrwe-stats",
+  "name": "omarchy-eudunitrwe-stats",
   "version": "1.1.0",
   "author": "bsmoke",
   "description": "CPU, memory, GPU, temperatures and network speed in the bar, with a details card",
@@ -12,7 +12,7 @@
     "barWidget": "BarWidget.qml"
   },
   "barWidget": {
-    "displayName": "omarchy-arch-stats",
+    "displayName": "omarchy-eudunitrwe-stats",
     "description": "CPU, memory, GPU, temperatures and network speed in the bar, with a details card",
     "category": "System",
     "allowMultiple": false,

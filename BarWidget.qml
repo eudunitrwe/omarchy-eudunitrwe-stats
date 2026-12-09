@@ -6,7 +6,7 @@ import qs.Ui
 
 BarWidget {
   id: root
-  moduleName: "bsmoke.omarchy-arch-stats"
+  moduleName: "bsmoke.omarchy-eudunitrwe-stats"
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -51,7 +51,7 @@ BarWidget {
   function close() { popupOpen = false; settingsOpen = false }
 
   // What the bar shows. Each is a per-widget option in shell.json, set from
-  // the right-click card or with `omarchy bar set bsmoke.omarchy-arch-stats <key> false --json`.
+  // the right-click card or with `omarchy bar set bsmoke.omarchy-eudunitrwe-stats <key> false --json`.
   readonly property var barOptions: [
     { key: "showCpu", label: "optCpu" },
     { key: "showCpuTemp", label: "optCpuTemp" },
@@ -78,7 +78,7 @@ BarWidget {
     for (var k in _pending) next[k] = _pending[k]
     next[key] = value === true
     _pending = next
-    root.bar.run("omarchy bar set bsmoke.omarchy-arch-stats " + key + " " + (value === true ? "true" : "false") + " --json")
+    root.bar.run("omarchy bar set bsmoke.omarchy-eudunitrwe-stats " + key + " " + (value === true ? "true" : "false") + " --json")
   }
 
   readonly property bool showCpu: shows("showCpu")
@@ -107,7 +107,7 @@ BarWidget {
     command: ["nvidia-smi", "--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total,name",
               "--format=csv,noheader,nounits", "-lms", "3000"]
     stdout: SplitParser { onRead: function(line) { root.parseGpu(line) } }
-    onExited: function(code) { console.warn("omarchy-arch-stats: nvidia-smi exited with code", code); root.gpuAvailable = false }
+    onExited: function(code) { console.warn("omarchy-eudunitrwe-stats: nvidia-smi exited with code", code); root.gpuAvailable = false }
   }
 
   Process {
