@@ -27,8 +27,6 @@ The stats are read locally from `/proc`, `/sys/class/hwmon`, `df` and `nvidia-sm
 omarchy plugin add https://github.com/eudunitrwe/omarchy-eudunitrwe-stats --enable
 ```
 
-The repository is private, so `git` must be able to authenticate to GitHub (for example with `gh auth setup-git`).
-
 ## Updates
 
 The right-click card has an **Updates** section with the installed version. It checks GitHub by itself when the card opens (at most once an hour), or on **Check**. When there is something new, **Update now** runs `omarchy plugin update`, which fast-forwards this folder, validates the plugin and reloads it.
