@@ -12,7 +12,7 @@ An Omarchy shell bar widget that shows live system stats:
 The choices are per-widget options in `~/.config/omarchy/shell.json`, all on by default. Besides the right-click card, they can be set from a terminal:
 
 ```bash
-omarchy bar set bsmoke.omarchy-eudunitrwe-stats showNetwork false --json
+omarchy bar set eudunitrwe.omarchy-eudunitrwe-stats showNetwork false --json
 ```
 
 Keys: `showCpu`, `showCpuTemp`, `showMemory`, `showGpu`, `showGpuTemp`, `showNetwork`.
