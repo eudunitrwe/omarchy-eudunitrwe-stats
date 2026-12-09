@@ -32,5 +32,16 @@
   "optMemory": "Memory usage",
   "optGpu": "GPU usage",
   "optGpuTemp": "GPU temperature",
-  "optNetwork": "Network speed"
+  "optNetwork": "Network speed",
+  "updatesTitle": "Updates",
+  "updateSource": "Updates come from github.com/eudunitrwe/omarchy-eudunitrwe-stats.",
+  "updateChecking": "Checking for updates…",
+  "updateAvailable": "An update is available.",
+  "updateAvailableVersion": "Version %1 is available.",
+  "updateCurrent": "The plugin is up to date.",
+  "updateInstalling": "Updating…",
+  "updateDone": "Updated. The plugin reloads by itself.",
+  "updateError": "Could not check for updates.",
+  "updateCheck": "Check",
+  "updateInstall": "Update now"
 }

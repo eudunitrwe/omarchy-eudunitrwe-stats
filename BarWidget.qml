@@ -88,6 +88,95 @@ BarWidget {
   readonly property bool showGpuTemp: shows("showGpuTemp")
   readonly property bool showNetwork: shows("showNetwork")
 
+  // Updates: this folder is a git checkout of the GitHub repository.
+  // "Check" fetches and counts the new commits; "Update now" runs
+  // `omarchy plugin update`, which fast-forwards, validates and reloads.
+  readonly property string pluginId: "eudunitrwe.omarchy-eudunitrwe-stats"
+  readonly property string pluginDir: decodeURIComponent(String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "")).replace(/\/$/, "")
+  property string version: ""
+  property string latestVersion: ""
+  property string updateState: ""   // "", checking, available, current, installing, done, failed
+  property string updateMessage: ""
+  property real lastUpdateCheck: 0
+
+  FileView {
+    id: manifestFile
+    path: root.pluginDir + "/manifest.json"
+    printErrors: false
+    onLoaded: {
+      try { root.version = String(JSON.parse(manifestFile.text()).version || "") } catch (e) { root.version = "" }
+    }
+  }
+
+  function checkUpdates() {
+    if (updateCheckProc.running || updateInstallProc.running) return
+    updateState = "checking"
+    updateMessage = ""
+    latestVersion = ""
+    lastUpdateCheck = Date.now()
+    updateCheckProc.running = true
+  }
+
+  function installUpdate() {
+    if (updateInstallProc.running || updateState !== "available") return
+    updateState = "installing"
+    updateInstallProc.running = true
+  }
+
+  Process {
+    id: updateCheckProc
+    environment: ({ "GIT_TERMINAL_PROMPT": "0" })
+    command: ["sh", "-c",
+      "git -C \"$1\" fetch --quiet origin HEAD || exit 1; " +
+      "echo \"count $(git -C \"$1\" rev-list --count HEAD..FETCH_HEAD)\"; " +
+      "git -C \"$1\" show FETCH_HEAD:manifest.json | sed -n 's/.*\"version\": *\"\\([^\"]*\\)\".*/version \\1/p'",
+      "sh", root.pluginDir]
+    stdout: StdioCollector { id: checkOut; waitForEnd: true }
+    stderr: StdioCollector { id: checkErr; waitForEnd: true }
+    onExited: function(code) {
+      var out = String(checkOut.text || "")
+      var count = out.match(/^count (\d+)$/m)
+      var ver = out.match(/^version ([0-9A-Za-z._-]{1,32})$/m)
+      if (code !== 0 || !count) {
+        root.updateState = "failed"
+        root.updateMessage = String(checkErr.text || "").trim().split("\n").pop().slice(0, 200)
+        return
+      }
+      root.latestVersion = ver ? ver[1] : ""
+      root.updateState = Number(count[1]) > 0 ? "available" : "current"
+    }
+  }
+
+  Process {
+    id: updateInstallProc
+    command: ["omarchy", "plugin", "update", root.pluginId, "--yes"]
+    stderr: StdioCollector { id: installErr; waitForEnd: true }
+    onExited: function(code) {
+      if (code === 0) {
+        root.updateState = "done"
+        manifestFile.reload()
+      } else {
+        root.updateState = "failed"
+        root.updateMessage = String(installErr.text || "").replace(/^omarchy-plugin-update: /, "").trim().slice(0, 200)
+      }
+    }
+  }
+
+  // Check by itself when the right-click card opens, at most once an hour.
+  onSettingsOpenChanged: if (settingsOpen && updateState !== "available" && Date.now() - lastUpdateCheck > 3600000) checkUpdates()
+
+  function updateText() {
+    switch (updateState) {
+    case "checking": return strings.t("updateChecking")
+    case "available": return latestVersion !== "" ? strings.t("updateAvailableVersion").arg(latestVersion) : strings.t("updateAvailable")
+    case "current": return strings.t("updateCurrent")
+    case "installing": return strings.t("updateInstalling")
+    case "done": return strings.t("updateDone")
+    case "failed": return updateMessage !== "" ? updateMessage : strings.t("updateError")
+    }
+    return strings.t("updateSource")
+  }
+
   // CPU usage is the change in busy time between two samples.
   property real _prevIdle: -1
   property real _prevTotal: -1
@@ -478,6 +567,75 @@ BarWidget {
           checked: root.shows(modelData.key)
           foreground: Commons.Color.popups.text
           onClicked: root.setShown(modelData.key, !checked)
+        }
+      }
+
+      PanelSeparator { width: settingsColumn.width; foreground: Commons.Color.popups.text }
+
+      Item {
+        width: settingsColumn.width
+        implicitHeight: updatesTitle.implicitHeight
+
+        Text {
+          id: updatesTitle
+          anchors.left: parent.left
+          textFormat: Text.PlainText
+          text: strings.t("updatesTitle")
+          color: Commons.Color.popups.text
+          font.family: Style.font.family
+          font.pixelSize: Style.font.subtitle
+          font.bold: true
+        }
+
+        Text {
+          anchors.right: parent.right
+          anchors.verticalCenter: updatesTitle.verticalCenter
+          textFormat: Text.PlainText
+          text: root.version !== "" ? "v" + root.version : ""
+          color: Commons.Color.popups.text
+          opacity: 0.6
+          font.family: Style.font.family
+          font.pixelSize: Style.font.bodySmall
+        }
+      }
+
+      Text {
+        width: settingsColumn.width
+        textFormat: Text.PlainText
+        text: root.updateText()
+        wrapMode: Text.Wrap
+        color: root.updateState === "failed" ? Commons.Color.urgent : Commons.Color.popups.text
+        opacity: root.updateState === "failed" ? 1 : 0.7
+        font.family: Style.font.family
+        font.pixelSize: Style.font.caption
+      }
+
+      Row {
+        width: settingsColumn.width
+        spacing: Style.space(6)
+        readonly property real cellWidth: (width - spacing) / 2
+
+        Button {
+          width: parent.cellWidth
+          iconText: "\u{F0450}"
+          text: strings.t("updateCheck")
+          fontSize: Style.font.bodySmall
+          foreground: Commons.Color.popups.text
+          bordered: true
+          enabled: root.updateState !== "checking" && root.updateState !== "installing"
+          onClicked: root.checkUpdates()
+        }
+
+        Button {
+          width: parent.cellWidth
+          iconText: "\u{F06B0}"
+          text: strings.t("updateInstall")
+          fontSize: Style.font.bodySmall
+          foreground: Commons.Color.popups.text
+          bordered: true
+          active: root.updateState === "available"
+          enabled: root.updateState === "available"
+          onClicked: root.installUpdate()
         }
       }
     }
